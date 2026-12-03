@@ -27,9 +27,31 @@ out vec3 diffuse_illum;
 out vec3 specular_illum;
 
 void main() {
+
+    // Vertex position in world space
+    vec4 world_pos = world * vec4(position, 1.0);
+
+    // Surface normal
+    vec3 N = normalize(transpose(inverse(mat3(world))) * normal);
+
+    // Direction toward the light source
+    vec3 L = normalize(light_positions[0] - world_pos.xyz);
+
+    // Direction toward the viewer
+    vec3 V = normalize(camera_position - world_pos.xyz);
+
+    // Reflected light direction
+    vec3 R = reflect(-L, N);    
+    
     // Pass diffuse and specular illumination onto the fragment shader
-    diffuse_illum = vec3(0.0, 0.0, 0.0);
-    specular_illum = vec3(0.0, 0.0, 0.0);
+    float diffuse = max(dot(N, L), 0.0);
+    diffuse_illum = light_colors[0] * diffuse;
+
+    float specular = 0.0;
+    if (diffuse > 0.0) {
+        specular = pow(max(dot(R, V), 0.0), mat_shininess);
+    }
+    specular_illum = light_colors[0] * specular;
 
     // Pass vertex texcoord onto the fragment shader
     model_uv = uv;
