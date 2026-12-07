@@ -19,6 +19,12 @@ out vec4 FragColor;
 
 void main() {
     vec3 model_color = mat_color * texture(mat_texture, model_uv).rgb;
+
+    // Ambient, Diffuse and Specular illumination
+    vec3 Ia = ambient * model_color;
+    vec3 Id = diffuse_illum * model_color;
+    vec3 Is = specular_illum * mat_specular;
+
     // Color
-    FragColor = vec4(model_color, 1.0);
+    FragColor = vec4(Ia + Id + Is, 1.0);
 }
