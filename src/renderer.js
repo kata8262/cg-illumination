@@ -54,6 +54,13 @@ class Renderer {
         current_scene.camera.setTarget(new Vector3(0.0, 1.8, 0.0));
         current_scene.camera.upVector = new Vector3(0.0, 1.0, 0.0);
         current_scene.camera.attachControl(this.canvas, true);
+        
+        // WASD camera controls
+        current_scene.camera.keysUp = [87];     // W
+        current_scene.camera.keysDown = [83];   // S
+        current_scene.camera.keysLeft = [65];   // A
+        current_scene.camera.keysRight = [68];  // D
+
         current_scene.camera.fov = 35.0 * (Math.PI / 180);
         current_scene.camera.minZ = 0.1;
         current_scene.camera.maxZ = 100.0;
@@ -65,9 +72,30 @@ class Renderer {
         current_scene.lights.push(light0);
 
         let light1 = new PointLight('light1', new Vector3(0.0, 3.0, 0.0), scene);
-        light1.diffuse = new Color3(1.0, 1.0, 1.0);
-        light1.specular = new Color3(1.0, 1.0, 1.0);
+        light1.diffuse = new Color3(.68, .38, 1.0);
+        light1.specular = new Color3(.68, .38, 1.0);
         current_scene.lights.push(light1);
+
+        let light2 = new PointLight('light2', new Vector3(-8.0, 3.0, -8.0), scene);
+        light2.diffuse = new Color3(.68, .38, 1.0);
+        light2.specular = new Color3(.68, .38, 1.0);
+        current_scene.lights.push(light2);
+
+        let light3 = new PointLight('light3', new Vector3(-3.0, 5.0, -8.0), scene);
+        light3.diffuse = new Color3(1.0, 1.0, 0.0);
+        light3.specular = new Color3(1.0, 1.0, 0.0);
+        current_scene.lights.push(light3);
+
+        let light4 = new PointLight('light4', new Vector3(8.0, 2.0, 8.0), scene);
+        light4.diffuse = new Color3(0.0, 0.0, 1.0);
+        light4.specular = new Color3(0.0, 0.0, 1.0);
+        current_scene.lights.push(light4);
+
+        let light5 = new PointLight('light5', new Vector3(-8.0, 2.0, -8.0), scene);
+        light5.diffuse = new Color3(0.0, 0.0, 0.0);
+        light5.specular = new Color3(0.0, 0.0, 0.0);
+        current_scene.lights.push(light5);
+
 
         // Create ground mesh
         let white_texture = RawTexture.CreateRGBTexture(new Uint8Array([255, 255, 255]), 1, 1, scene);
