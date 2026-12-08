@@ -28,6 +28,28 @@ class Renderer {
                 ambient: new Color3(0.08, 0.08, 0.10),
                 lights: [],
                 models: []
+            },
+            {
+                scene: new Scene(this.engine),
+                background_color: new Color4(0.01, 0.01, 0.02, 1.0),
+                materials: null,
+                ground_subdivisions: [160, 160],
+                ground_mesh: null,
+                camera: null,
+                ambient: new Color3(0.05, 0.05, 0.06),
+                lights: [],
+                models: []
+            },
+            {
+                scene: new Scene(this.engine),
+                background_color: new Color4(0.03, 0.01, 0.06, 1.0),
+                materials: null,
+                ground_subdivisions: [100, 100],
+                ground_mesh: null,
+                camera: null,
+                ambient: new Color3(0.05, 0.05, 0.08),
+                lights: [],
+                models: []
             }
         ];
         this.active_scene = 0;
@@ -260,7 +282,223 @@ class Renderer {
             this.updateShaderUniforms(scene_idx, materials['ground_' + this.shading_alg]);
         });
     }
-    
+
+    // Moon crater scene
+    createScene1(scene_idx) {
+        let current_scene = this.scenes[scene_idx];
+        let scene = current_scene.scene;
+        let materials = current_scene.materials;
+        let ground_mesh = current_scene.ground_mesh;
+
+        scene.clearColor = current_scene.background_color;
+        scene.ambientColor = current_scene.ambient;
+        scene.useRightHandedSystem = true;
+
+        current_scene.camera = new UniversalCamera('camera', new Vector3(0.0, 4.0, 16.0), scene);
+        current_scene.camera.setTarget(new Vector3(0.0, 1.5, 0.0));
+        current_scene.camera.upVector = new Vector3(0.0, 1.0, 0.0);
+        current_scene.camera.attachControl(this.canvas, true);
+        current_scene.camera.fov = 35.0 * (Math.PI / 180);
+        current_scene.camera.minZ = 0.1;
+        current_scene.camera.maxZ = 100.0;
+
+        let sun = new PointLight('light0', new Vector3(-6.0, 8.0, 4.0), scene);
+        sun.diffuse = new Color3(1.0, 0.9, 0.6);
+        sun.specular = new Color3(1.0, 0.9, 0.6);
+        current_scene.lights.push(sun);
+
+        let blue_light = new PointLight('light1', new Vector3(5.0, 3.0, 2.0), scene);
+        blue_light.diffuse = new Color3(0.2, 0.3, 0.8);
+        blue_light.specular = new Color3(0.2, 0.3, 0.8);
+        current_scene.lights.push(blue_light);
+
+        let crystal_light = new PointLight('light2', new Vector3(0.0, 3.0, 0.0), scene);
+        crystal_light.diffuse = new Color3(0.3, 0.9, 1.0);
+        crystal_light.specular = new Color3(0.3, 0.9, 1.0);
+        current_scene.lights.push(crystal_light);
+
+        let white_texture = RawTexture.CreateRGBTexture(new Uint8Array([255, 255, 255]), 1, 1, scene);
+        let stripe_texture = RawTexture.CreateRGBATexture(new Uint8Array([
+            255, 255, 255, 255,
+            90, 90, 90, 255,
+            230, 230, 230, 255,
+            140, 140, 140, 255,
+            255, 255, 255, 255,
+            70, 70, 70, 255,
+            200, 200, 200, 255,
+            120, 120, 120, 255,
+            255, 255, 255, 255,
+            100, 100, 100, 255
+        ]), 1, 10, scene);
+
+        ground_mesh.scaling = new Vector3(40.0, 1.0, 40.0);
+        ground_mesh.metadata = {
+            mat_color: new Color3(0.5, 0.5, 0.55),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.0, 0.0, 0.0),
+            mat_shininess: 1,
+            texture_scale: new Vector2(1.0, 1.0),
+            height_scalar: 1.0,
+            heightmap: new Texture(BASE_URL + 'heightmaps/skatebowl.png', scene)
+        };
+        ground_mesh.material = materials['ground_' + this.shading_alg];
+
+        let planet = CreateSphere('planet', {diameter: 7, segments: 32}, scene);
+        planet.position = new Vector3(-8.0, 9.0, -20.0);
+        planet.metadata = {
+            mat_color: new Color3(1.0, 0.6, 0.3),
+            mat_texture: stripe_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 8,
+            texture_scale: new Vector2(1.0, 1.0)
+        };
+        planet.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(planet);
+
+        let asteroid = CreateSphere('asteroid', {diameter: 1.5, segments: 16}, scene);
+        asteroid.position = new Vector3(5.0, 4.5, 2.0);
+        asteroid.scaling = new Vector3(1.5, 0.6, 1.0);
+        asteroid.metadata = {
+            mat_color: new Color3(0.45, 0.4, 0.35),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.1, 0.1, 0.1),
+            mat_shininess: 4,
+            texture_scale: new Vector2(1.0, 1.0)
+        };
+        asteroid.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(asteroid);
+
+        let crystal = this.createIcosahedron(scene);
+        crystal.position = new Vector3(0.0, 1.0, 0.0);
+        crystal.scaling = new Vector3(0.4, 0.8, 0.4);
+        crystal.metadata = {
+            mat_color: new Color3(0.4, 0.8, 1.0),
+            mat_texture: white_texture,
+            mat_specular: new Color3(1.0, 1.0, 1.0),
+            mat_shininess: 64,
+            texture_scale: new Vector2(1.0, 1.0)
+        };
+        crystal.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(crystal);
+
+        scene.onBeforeRenderObservable.add(() => {
+            crystal.rotation.y += 0.5 * this.engine.getDeltaTime() / 1000.0;
+
+            this.updateShaderUniforms(scene_idx, materials['illum_' + this.shading_alg]);
+            this.updateShaderUniforms(scene_idx, materials['ground_' + this.shading_alg]);
+        });
+    }
+
+    // Neon city scene
+    createScene2(scene_idx) {
+        let current_scene = this.scenes[scene_idx];
+        let scene = current_scene.scene;
+        let materials = current_scene.materials;
+        let ground_mesh = current_scene.ground_mesh;
+
+        scene.clearColor = current_scene.background_color;
+        scene.ambientColor = current_scene.ambient;
+        scene.useRightHandedSystem = true;
+
+        current_scene.camera = new UniversalCamera('camera', new Vector3(0.0, 7.0, 20.0), scene);
+        current_scene.camera.setTarget(new Vector3(0.0, 2.5, 0.0));
+        current_scene.camera.upVector = new Vector3(0.0, 1.0, 0.0);
+        current_scene.camera.attachControl(this.canvas, true);
+        current_scene.camera.fov = 35.0 * (Math.PI / 180);
+        current_scene.camera.minZ = 0.1;
+        current_scene.camera.maxZ = 100.0;
+
+        let pink = new PointLight('light0', new Vector3(-3.0, 1.5, 1.0), scene);
+        pink.diffuse = new Color3(1.0, 0.2, 0.6);
+        pink.specular = new Color3(1.0, 0.2, 0.6);
+        current_scene.lights.push(pink);
+
+        let cyan = new PointLight('light1', new Vector3(3.0, 1.5, 0.0), scene);
+        cyan.diffuse = new Color3(0.2, 0.8, 1.0);
+        cyan.specular = new Color3(0.2, 0.8, 1.0);
+        current_scene.lights.push(cyan);
+
+        let green = new PointLight('light2', new Vector3(0.0, 1.5, -3.0), scene);
+        green.diffuse = new Color3(0.3, 1.0, 0.4);
+        green.specular = new Color3(0.3, 1.0, 0.4);
+        current_scene.lights.push(green);
+
+        let moon = new PointLight('light3', new Vector3(0.0, 12.0, 6.0), scene);
+        moon.diffuse = new Color3(0.25, 0.25, 0.4);
+        moon.specular = new Color3(0.25, 0.25, 0.4);
+        current_scene.lights.push(moon);
+
+        let white_texture = RawTexture.CreateRGBTexture(new Uint8Array([255, 255, 255]), 1, 1, scene);
+        let flat_heightmap = RawTexture.CreateRGBTexture(new Uint8Array([128, 128, 128]), 1, 1, scene);
+
+        let window_pixels = [];
+        for (let y = 0; y < 20; y++) {
+            for (let x = 0; x < 8; x++) {
+                let is_window = x % 2 === 1 && y % 2 === 1 && (x + y) % 3 !== 0;
+                let c = is_window ? 255 : 40;
+                window_pixels.push(c, c, c, 255);
+            }
+        }
+        let window_texture = RawTexture.CreateRGBATexture(new Uint8Array(window_pixels), 8, 20, scene,
+                                                          false, false, Texture.NEAREST_SAMPLINGMODE);
+
+        ground_mesh.scaling = new Vector3(30.0, 1.0, 30.0);
+        ground_mesh.metadata = {
+            mat_color: new Color3(0.15, 0.15, 0.18),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.6, 0.6, 0.6),
+            mat_shininess: 32,
+            texture_scale: new Vector2(1.0, 1.0),
+            height_scalar: 1.0,
+            heightmap: flat_heightmap
+        };
+        ground_mesh.material = materials['ground_' + this.shading_alg];
+
+        // [x, z, width, height, depth, color]
+        let buildings = [
+            [-5.0, -3.0, 2.0, 6.0, 2.0, new Color3(1.0, 1.0, 1.0)],
+            [-2.0, -6.0, 2.5, 8.0, 2.0, new Color3(0.7, 0.4, 1.0)],
+            [2.0, -5.0, 2.0, 5.0, 3.0, new Color3(1.0, 1.0, 1.0)],
+            [5.0, -2.0, 1.5, 7.0, 1.5, new Color3(0.3, 1.0, 0.9)],
+            [-6.0, 3.0, 2.0, 3.0, 2.0, new Color3(1.0, 0.5, 0.8)],
+            [5.0, 4.0, 2.5, 4.0, 2.0, new Color3(1.0, 1.0, 1.0)]
+        ];
+        buildings.forEach((b, i) => {
+            let building = CreateBox('building' + i, {size: 1}, scene);
+            building.scaling = new Vector3(b[2], b[3], b[4]);
+            building.position = new Vector3(b[0], b[3] / 2.0, b[1]);
+            building.metadata = {
+                mat_color: b[5],
+                mat_texture: window_texture,
+                mat_specular: new Color3(0.5, 0.5, 0.5),
+                mat_shininess: 16,
+                texture_scale: new Vector2(1.0, 1.0)
+            };
+            building.material = materials['illum_' + this.shading_alg];
+            current_scene.models.push(building);
+        });
+
+        let gem = this.createIcosahedron(scene);
+        gem.position = new Vector3(0.0, 5.0, -1.0);
+        gem.scaling = new Vector3(0.6, 0.6, 0.6);
+        gem.metadata = {
+            mat_color: new Color3(1.0, 0.3, 0.8),
+            mat_texture: white_texture,
+            mat_specular: new Color3(1.0, 1.0, 1.0),
+            mat_shininess: 64,
+            texture_scale: new Vector2(1.0, 1.0)
+        };
+        gem.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(gem);
+
+        scene.onBeforeRenderObservable.add(() => {
+            gem.rotation.y += 0.7 * this.engine.getDeltaTime() / 1000.0;
+
+            this.updateShaderUniforms(scene_idx, materials['illum_' + this.shading_alg]);
+            this.updateShaderUniforms(scene_idx, materials['ground_' + this.shading_alg]);
+        });
+    }
+
 
     updateShaderUniforms(scene_idx, shader) {
         let current_scene = this.scenes[scene_idx];
