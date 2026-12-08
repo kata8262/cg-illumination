@@ -36,6 +36,19 @@ class Renderer {
             scene.ground_mesh = ground_mesh_callback(scene.scene, scene.ground_subdivisions);
             this['createScene'+ idx](idx);
         });
+
+        window.addEventListener('keydown', (event) => {
+            let light = this.scenes[this.active_scene].lights[this.active_light];
+            let step = 0.25;
+            switch (event.key.toLowerCase()) {
+                case 'a': light.position.x -= step; break;
+                case 'd': light.position.x += step; break;
+                case 'f': light.position.y -= step; break;
+                case 'r': light.position.y += step; break;
+                case 'w': light.position.z -= step; break;
+                case 's': light.position.z += step; break;
+            }
+        });
     }
 
     createScene0(scene_idx) {
