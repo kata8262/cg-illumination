@@ -67,12 +67,6 @@ class Renderer {
         current_scene.camera.setTarget(new Vector3(0.0, 1.8, 0.0));
         current_scene.camera.upVector = new Vector3(0.0, 1.0, 0.0);
         current_scene.camera.attachControl(this.canvas, true);
-        
-        // WASD camera controls
-        current_scene.camera.keysUp = [87];     // W
-        current_scene.camera.keysDown = [83];   // S
-        current_scene.camera.keysLeft = [65];   // A
-        current_scene.camera.keysRight = [68];  // D
 
         current_scene.camera.fov = 35.0 * (Math.PI / 180);
         current_scene.camera.minZ = 0.1;
