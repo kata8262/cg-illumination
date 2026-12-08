@@ -152,8 +152,8 @@ class Renderer {
         scene.useRightHandedSystem = true;
 
         // Create camera
-        current_scene.camera = new UniversalCamera('camera', new Vector3(0.0, 1.8, 10.0), scene);
-        current_scene.camera.setTarget(new Vector3(0.0, 1.8, 0.0));
+        current_scene.camera = new UniversalCamera('camera', new Vector3(0.0, 14.0, 22.0), scene);
+        current_scene.camera.setTarget(new Vector3(0.0, 0.0, 0.0));
         current_scene.camera.upVector = new Vector3(0.0, 1.0, 0.0);
         current_scene.camera.attachControl(this.canvas, true);
 
@@ -195,35 +195,10 @@ class Renderer {
             mat_specular: new Color3(0.0, 0.0, 0.0),
             mat_shininess: 1,
             texture_scale: new Vector2(1.0, 1.0),
-            height_scalar: 1.0,
+            height_scalar: 0.0,
             heightmap: ground_heightmap
         }
         ground_mesh.material = materials['ground_' + this.shading_alg];
-        
-/*         // Create other models
-        let sphere = CreateSphere('sphere', {segments: 32}, scene);
-        sphere.position = new Vector3(1.0, 0.5, 3.0);
-        sphere.metadata = {
-            mat_color: new Color3(0.10, 0.35, 0.88),
-            mat_texture: white_texture,
-            mat_specular: new Color3(0.8, 0.8, 0.8),
-            mat_shininess: 16,
-            texture_scale: new Vector2(1.0, 1.0)
-        }
-        sphere.material = materials['illum_' + this.shading_alg];
-        current_scene.models.push(sphere);
-
-        let box = CreateBox('box', {width: 2, height: 1, depth: 1}, scene);
-        box.position = new Vector3(-1.0, 0.5, 2.0);
-        box.metadata = {
-            mat_color: new Color3(0.75, 0.15, 0.05),
-            mat_texture: white_texture,
-            mat_specular: new Color3(0.4, 0.4, 0.4),
-            mat_shininess: 4,
-            texture_scale: new Vector2(1.0, 1.0)
-        }
-        box.material = materials['illum_' + this.shading_alg];
-        current_scene.models.push(box); */
 
         //  icosahedron
         let icosahedron = this.createIcosahedron(scene);
@@ -241,18 +216,51 @@ class Renderer {
 
         icosahedron.material = materials['illum_' + this.shading_alg];
 
-        current_scene.models.push(icosahedron);            
+        current_scene.models.push(icosahedron);     
+        
+        // Die animation stuffersss
+        let angle = 0.0;
+        let orbit_radius = 3.0;
+        let orbit_speed = 0.6;
+        let roll_speed = 2.5;
 
         // Animation function - called before each frame gets rendered
         scene.onBeforeRenderObservable.add(() => {
             // update models and lights here (if needed)
             // ...
+            
+            // Time elapsed since the previous frame
+            let dt = this.engine.getDeltaTime() / 1000.0;
+
+            // Update the orbit angle
+            angle += orbit_speed * dt;
+
+            // Move the icosahedron in a circle
+            icosahedron.position.x = orbit_radius * Math.cos(angle);
+            icosahedron.position.z = orbit_radius * Math.sin(angle);
+
+            // Calculate the rolling axis
+            let axis = new Vector3(
+                Math.cos(angle),
+                0.0,
+                Math.sin(angle)
+            );
+
+            // Rotate the icosahedron in world space
+            icosahedron.rotate(axis, roll_speed * dt, 1);
+
+            // Adjust height so the die stays above the flat ground
+            icosahedron.computeWorldMatrix(true);
+
+            let min_y = icosahedron.getBoundingInfo().boundingBox.minimumWorld.y;
+            icosahedron.position.y -= min_y;
 
             // update uniforms in shader programs
             this.updateShaderUniforms(scene_idx, materials['illum_' + this.shading_alg]);
             this.updateShaderUniforms(scene_idx, materials['ground_' + this.shading_alg]);
         });
     }
+    
 
     updateShaderUniforms(scene_idx, shader) {
         let current_scene = this.scenes[scene_idx];
